@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { siteContent } from '../data/siteContent';
 import type { ContextualLink } from '../lib/aevyraAiServer';
 
@@ -14,6 +14,13 @@ export interface ChatErrorState {
   code: string;
   message: string;
   retryable: boolean;
+}
+
+interface ServerSessionSummary {
+  used?: number;
+  limit?: number;
+  remaining?: number;
+  token?: string;
 }
 
 interface AevyraAiContextValue {
@@ -54,29 +61,64 @@ export function AevyraAiProvider({ children }: { children: React.ReactNode }) {
   const [serviceUnavailable, setServiceUnavailable] = useState(false);
   const [isWidgetOpen, setIsWidgetOpen] = useState(false);
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
+  const [serverSessionUsed, setServerSessionUsed] = useState(0);
+  const [sessionLimit, setSessionLimit] = useState(siteContent.aiConcierge.sessionMessageLimit);
 
-  const sessionLimit = siteContent.aiConcierge.sessionMessageLimit;
-  const userMessageCount = useMemo(
+  // Kept in memory across "New Conversation" resets so the client stays synced with server-enforced limits
+  const sessionTokenRef = useRef<string | null>(null);
+
+  const localUserMessageCount = useMemo(
     () => messages.filter((m) => m.role === 'user').length,
     [messages]
   );
 
-  // Lightweight availability check once per session so missing-key state appears immediately when opened
+  const userMessageCount = Math.max(localUserMessageCount, serverSessionUsed);
+
+  const applyServerSession = useCallback((session?: ServerSessionSummary) => {
+    if (!session) return;
+    if (typeof session.limit === 'number' && session.limit > 0) {
+      setSessionLimit(session.limit);
+    }
+    if (typeof session.used === 'number' && session.used >= 0) {
+      setServerSessionUsed((prev) => Math.max(prev, session.used!));
+    }
+    if (typeof session.token === 'string' && session.token.length > 0) {
+      sessionTokenRef.current = session.token;
+    }
+  }, []);
+
+  // Lightweight availability & session quota sync
   const checkHealth = useCallback(async () => {
     try {
-      const res = await fetch('/api/chat', { method: 'GET' });
+      const headers: Record<string, string> = {};
+      if (sessionTokenRef.current) {
+        headers['X-Aevyra-Session'] = sessionTokenRef.current;
+      }
+      const res = await fetch('/api/chat', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers,
+      });
       if (res.ok) {
-        const data = (await res.json()) as { configured?: boolean };
+        const data = (await res.json()) as {
+          configured?: boolean;
+          session?: ServerSessionSummary;
+        };
         if (data.configured === false) {
           setServiceUnavailable(true);
         } else if (data.configured === true) {
           setServiceUnavailable(false);
         }
+        applyServerSession(data.session);
       }
     } catch {
       // Ignore transient health check network errors; POST /api/chat handles errors directly
     }
-  }, []);
+  }, [applyServerSession]);
+
+  useEffect(() => {
+    void checkHealth();
+  }, [checkHealth]);
 
   useEffect(() => {
     if (isWidgetOpen) {
@@ -102,7 +144,7 @@ export function AevyraAiProvider({ children }: { children: React.ReactNode }) {
         setError({
           code: 'SESSION_LIMIT',
           message:
-            'You have reached the message limit for this browser session. Start a new conversation or reach Aevyra Films directly via WhatsApp or email.',
+            'You have reached the message limit for this session. Please reach Aevyra Films directly via WhatsApp or email.',
           retryable: false,
         });
         return;
@@ -128,9 +170,17 @@ export function AevyraAiProvider({ children }: { children: React.ReactNode }) {
         .map((m) => ({ role: m.role, text: m.text }));
 
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (sessionTokenRef.current) {
+          headers['X-Aevyra-Session'] = sessionTokenRef.current;
+        }
+
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          headers,
           body: JSON.stringify({ messages: apiHistory }),
         });
 
@@ -139,22 +189,30 @@ export function AevyraAiProvider({ children }: { children: React.ReactNode }) {
           links?: ContextualLink[];
           code?: string;
           error?: string;
+          session?: ServerSessionSummary;
         };
+
+        applyServerSession(data.session);
 
         if (!res.ok || !data.reply) {
           const code = data.code ?? 'UPSTREAM_ERROR';
           const isMissingKey = code === 'API_KEY_MISSING';
+          const isSessionLimit = code === 'SESSION_LIMIT';
+
           if (isMissingKey) {
             setServiceUnavailable(true);
           }
+          if (isSessionLimit) {
+            setServerSessionUsed(data.session?.used ?? sessionLimit);
+          }
 
-          setLastFailedPrompt(trimmed);
+          setLastFailedPrompt(isSessionLimit ? null : trimmed);
           setError({
             code,
             message:
               data.error ??
               'Aevyra AI could not respond right now. Please try again or reach the studio directly.',
-            retryable: !isMissingKey && code !== 'MESSAGE_TOO_LONG',
+            retryable: !isMissingKey && !isSessionLimit && code !== 'MESSAGE_TOO_LONG',
           });
           return;
         }
@@ -179,7 +237,7 @@ export function AevyraAiProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     },
-    [isLoading, messages, sessionLimit, userMessageCount]
+    [applyServerSession, isLoading, messages, sessionLimit, userMessageCount]
   );
 
   const retryLastMessage = useCallback(async () => {

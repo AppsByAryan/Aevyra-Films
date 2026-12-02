@@ -2,14 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildAevyraSystemInstruction,
+  buildSessionSetCookieHeader,
   DEFAULT_GEMINI_MODEL,
+  evaluateVisitorSession,
   extractContextualLinks,
+  FALLBACK_GEMINI_MODEL,
   isApiKeyConfigured,
+  isOriginAllowed,
+  issueNextSessionToken,
   mapUpstreamGeminiError,
   MAX_MESSAGE_CHARS,
+  resolveFallbackModel,
   resolveGeminiModel,
+  resolveSessionSigningSecret,
+  SESSION_COOKIE_NAME,
+  SESSION_MESSAGE_LIMIT,
+  shouldTryFallbackModel,
+  signSessionToken,
   SlidingWindowRateLimiter,
   validateChatPayload,
+  verifySessionToken,
 } from './aevyraAiServer';
 
 test('isApiKeyConfigured rejects empty and placeholder keys', () => {
@@ -25,6 +37,30 @@ test('resolveGeminiModel falls back safely to default model', () => {
   assert.equal(resolveGeminiModel(''), DEFAULT_GEMINI_MODEL);
   assert.equal(resolveGeminiModel('bad model with spaces!'), DEFAULT_GEMINI_MODEL);
   assert.equal(resolveGeminiModel('gemini-3.1-flash-lite'), 'gemini-3.1-flash-lite');
+});
+
+test('resolveFallbackModel returns supported fallback, honors overrides, and avoids duplicate primary', () => {
+  assert.equal(resolveFallbackModel(undefined, DEFAULT_GEMINI_MODEL), FALLBACK_GEMINI_MODEL);
+  assert.equal(resolveFallbackModel('', DEFAULT_GEMINI_MODEL), FALLBACK_GEMINI_MODEL);
+  assert.equal(resolveFallbackModel('none', DEFAULT_GEMINI_MODEL), null);
+  assert.equal(resolveFallbackModel('OFF', DEFAULT_GEMINI_MODEL), null);
+  assert.equal(resolveFallbackModel(undefined, FALLBACK_GEMINI_MODEL), null);
+  assert.equal(resolveFallbackModel('gemini-3-flash-preview', DEFAULT_GEMINI_MODEL), 'gemini-3-flash-preview');
+});
+
+test('shouldTryFallbackModel triggers on 503 high demand and 404/model-unavailable only', () => {
+  assert.equal(shouldTryFallbackModel({ status: 503, message: 'Service Unavailable' }), true);
+  assert.equal(shouldTryFallbackModel({ status: 404, message: 'NOT_FOUND' }), true);
+  assert.equal(
+    shouldTryFallbackModel(new Error('models/gemini-4-hydrogen is not found for API version v1beta')),
+    true
+  );
+  assert.equal(
+    shouldTryFallbackModel(new Error('model is not supported for generateContent')),
+    true
+  );
+  assert.equal(shouldTryFallbackModel({ status: 400, message: 'INVALID_ARGUMENT' }), false);
+  assert.equal(shouldTryFallbackModel({ status: 401, message: 'API_KEY_INVALID' }), false);
 });
 
 test('buildAevyraSystemInstruction grounds Aevyra AI in verified studio facts and safety rules', () => {
@@ -75,11 +111,91 @@ test('extractContextualLinks returns relevant allowlisted website routes', () =>
   assert.ok(links.length <= 3);
 });
 
-test('mapUpstreamGeminiError maps quota, timeout, auth, and generic failures safely', () => {
+test('mapUpstreamGeminiError maps model unavailable, high demand, quota, timeout, auth, and generic failures safely', () => {
+  assert.equal(
+    mapUpstreamGeminiError({ status: 404, message: 'models/foo is not found' }).code,
+    'MODEL_UNAVAILABLE'
+  );
+  assert.equal(
+    mapUpstreamGeminiError(new Error('Model unavailable or not supported for generateContent')).code,
+    'MODEL_UNAVAILABLE'
+  );
+  assert.equal(
+    mapUpstreamGeminiError({ status: 503, message: 'This model is experiencing high demand' }).code,
+    'HIGH_DEMAND'
+  );
   assert.equal(mapUpstreamGeminiError({ status: 429, message: 'RESOURCE_EXHAUSTED' }).code, 'QUOTA_EXCEEDED');
   assert.equal(mapUpstreamGeminiError(new Error('Upstream Gemini request timeout')).code, 'UPSTREAM_TIMEOUT');
   assert.equal(mapUpstreamGeminiError({ status: 403, message: 'PERMISSION_DENIED' }).code, 'API_KEY_INVALID');
   assert.equal(mapUpstreamGeminiError(new Error('secret key xyz leaked')).error.includes('xyz'), false);
+});
+
+test('isOriginAllowed permits same-origin or absent Origin and rejects cross-origin', () => {
+  assert.equal(isOriginAllowed(undefined, 'aevyrafilms.pages.dev'), true);
+  assert.equal(isOriginAllowed('https://aevyrafilms.pages.dev', 'aevyrafilms.pages.dev'), true);
+  assert.equal(isOriginAllowed('http://localhost:3000', 'localhost:3000'), true);
+  assert.equal(isOriginAllowed('https://evil.example', 'aevyrafilms.pages.dev'), false);
+  assert.equal(isOriginAllowed('not-a-valid-url', 'aevyrafilms.pages.dev'), false);
+});
+
+test('server-side signed visitor session enforces message limit, rejects tampering, and uses higher count', async () => {
+  const secret = resolveSessionSigningSecret('test-signing-secret-123456', undefined);
+  const now = 1_700_000_000_000;
+
+  // Fresh visitor starts at 0/25
+  const fresh = await evaluateVisitorSession({ secret, now });
+  assert.equal(fresh.used, 0);
+  assert.equal(fresh.limit, SESSION_MESSAGE_LIMIT);
+  assert.equal(fresh.allowed, true);
+
+  // Increment to 1 and verify signed token
+  const step1 = await issueNextSessionToken(fresh, secret);
+  assert.equal(step1.state.used, 1);
+  const verified = await verifySessionToken(step1.token, secret, now + 1000);
+  assert.ok(verified);
+  assert.equal(verified?.count, 1);
+
+  // Tampered token is rejected
+  const tampered = `${step1.token.slice(0, -4)}AAAA`;
+  assert.equal(await verifySessionToken(tampered, secret, now + 1000), null);
+
+  // Expired token is rejected
+  const expiredToken = await signSessionToken(
+    { sid: 'session123456', count: 5, exp: now - 1 },
+    secret
+  );
+  assert.equal(await verifySessionToken(expiredToken, secret, now), null);
+
+  // Stricter (higher) count wins between cookie and header
+  const lowToken = await signSessionToken(
+    { sid: 'session123456', count: 2, exp: now + 60_000 },
+    secret
+  );
+  const maxToken = await signSessionToken(
+    { sid: 'session123456', count: SESSION_MESSAGE_LIMIT, exp: now + 60_000 },
+    secret
+  );
+
+  const atLimit = await evaluateVisitorSession({
+    cookieHeader: `${SESSION_COOKIE_NAME}=${maxToken}`,
+    sessionHeader: lowToken,
+    secret,
+    now,
+  });
+  assert.equal(atLimit.used, SESSION_MESSAGE_LIMIT);
+  assert.equal(atLimit.remaining, 0);
+  assert.equal(atLimit.allowed, false);
+
+  // Cookie header uses secure iframe-safe flags on HTTPS and Lax on localhost HTTP
+  const httpsCookie = buildSessionSetCookieHeader(step1.token, true);
+  assert.ok(httpsCookie.includes('HttpOnly'));
+  assert.ok(httpsCookie.includes('SameSite=None'));
+  assert.ok(httpsCookie.includes('Secure'));
+  assert.ok(httpsCookie.includes('Partitioned'));
+
+  const httpCookie = buildSessionSetCookieHeader(step1.token, false);
+  assert.ok(httpCookie.includes('HttpOnly'));
+  assert.ok(httpCookie.includes('SameSite=Lax'));
 });
 
 test('SlidingWindowRateLimiter enforces per-minute limit and recovers after window', () => {
