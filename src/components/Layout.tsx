@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import { siteContent } from '../data/siteContent';
 import { getConfiguredSocialLinks } from '../utils/contentHelpers';
 import { BrandMark } from './BrandMark';
+import { CloseIcon, MenuIcon } from './Icons';
 import { Link, useRouter } from './RouterContext';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const configuredSocials = getConfiguredSocialLinks(siteContent.socialLinks);
 
@@ -16,12 +17,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close mobile menu on Escape key
+  // Close mobile menu on Escape key and restore focus to menu trigger
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -46,7 +48,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Strict 3-Zone Top Bar Contract (compact 68px height for <= 15% mobile sticky cap) */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0B0D]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-8 px-5 sm:px-8">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <Link
             to="/"
@@ -59,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Zone 2: 5 concise single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-4 lg:gap-7"
           >
             {siteContent.navigation.map((item) => {
               const active = isActivePath(item.path);
@@ -90,12 +92,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center shrink-0">
             <Link
               to={siteContent.headerCta.path}
-              className="hidden md:inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-sm border border-[#B99A62]/70 bg-[#B99A62] px-5 py-2 text-sm font-medium text-[#0B0B0D] transition-colors duration-200 hover:bg-[#CEB37D]"
+              className="hidden md:inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-sm border border-[#B99A62]/70 bg-[#B99A62] px-3.5 py-2 text-xs font-medium text-[#0B0B0D] transition-colors duration-200 hover:bg-[#CEB37D] lg:px-5 lg:text-sm"
             >
               {siteContent.headerCta.label}
             </Link>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
@@ -104,9 +107,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-white/10 text-[#F2EEE6] transition-colors duration-200 hover:border-[#B99A62]/60 hover:text-[#B99A62] md:hidden"
             >
               {mobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
+                <CloseIcon className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
+                <MenuIcon className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -114,10 +117,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div
-            id="mobile-navigation-drawer"
-            className="border-t border-white/[0.08] bg-[#151519] px-5 py-6 md:hidden"
-          >
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-x-0 top-[68px] bottom-0 z-30 bg-[#0B0B0D]/70 backdrop-blur-xs md:hidden"
+            />
+            <div
+              id="mobile-navigation-drawer"
+              className="relative z-40 border-t border-white/[0.08] bg-[#151519] px-5 py-6 md:hidden"
+            >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               <Link
                 to="/"
@@ -158,6 +167,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
           </div>
+          </>
         )}
       </header>
 

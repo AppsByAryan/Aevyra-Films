@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '../components/Icons';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { siteContent } from '../data/siteContent';
 
@@ -85,7 +85,7 @@ export function AboutPage() {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-2.5 text-sm font-medium text-[#0B0B0D] transition-colors hover:bg-[#CEB37D]"
               >
                 <span>Explore Films</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/contact"
@@ -108,7 +108,7 @@ export function AboutPage() {
                 </span>
                 <span className="flex items-center gap-3 text-sm text-[#A7A19A]">
                   <span>{genre.description}</span>
-                  <ArrowRight
+                  <ArrowRightIcon
                     className="h-4 w-4 shrink-0 text-[#B99A62] transition-transform duration-200 group-hover:translate-x-1"
                     aria-hidden="true"
                   />

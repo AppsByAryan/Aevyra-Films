@@ -116,24 +116,54 @@ export function Link({ to, onClick, children, ...rest }: LinkProps) {
 export function usePageMeta({
   title,
   description,
+  image,
 }: {
   title: string;
   description: string;
+  image?: string;
 }) {
   useEffect(() => {
     document.title = title;
 
-    const setMeta = (selector: string, content: string) => {
-      const el = document.querySelector<HTMLMetaElement>(selector);
-      if (el) {
-        el.setAttribute('content', content);
+    const setMeta = (
+      selector: string,
+      attrName: 'name' | 'property',
+      attrValue: string,
+      content: string
+    ) => {
+      let el = document.querySelector<HTMLMetaElement>(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attrName, attrValue);
+        document.head.appendChild(el);
       }
+      el.setAttribute('content', content);
     };
 
-    setMeta('meta[name="description"]', description);
-    setMeta('meta[property="og:title"]', title);
-    setMeta('meta[property="og:description"]', description);
-    setMeta('meta[name="twitter:title"]', title);
-    setMeta('meta[name="twitter:description"]', description);
-  }, [title, description]);
+    const currentUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : '/';
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', currentUrl);
+
+    setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', currentUrl);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+
+    if (image && typeof window !== 'undefined') {
+      const resolvedImage = new URL(image, window.location.origin).href;
+      setMeta('meta[property="og:image"]', 'property', 'og:image', resolvedImage);
+      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', resolvedImage);
+    }
+  }, [title, description, image]);
 }

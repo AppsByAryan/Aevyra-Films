@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '../components/Icons';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { VideoScreeningArea } from '../components/VideoScreeningArea';
 import { siteContent } from '../data/siteContent';
@@ -50,7 +50,7 @@ export function WatchPage() {
                       className="inline-flex items-center gap-1.5 text-sm text-[#A7A19A] transition-colors hover:text-[#B99A62]"
                     >
                       <span>Film details</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>
 
@@ -83,7 +83,7 @@ export function WatchPage() {
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-2.5 text-sm font-medium text-[#0B0B0D] transition-colors duration-200 hover:bg-[#CEB37D]"
                   >
                     <span>Explore {featuredUpcoming.title}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
                 <Link

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from './Icons';
 import type { FilmRecord } from '../data/siteContent';
 import { ResilientImage } from './ResilientImage';
 import { Link } from './RouterContext';
@@ -21,7 +21,7 @@ export function FilmCard({ film }: FilmCardProps) {
             fallbackTitle={film.title}
             fallbackSubtitle={film.poster.caption}
             aspectClassName="aspect-[3/4]"
-            width={900}
+            width={896}
             height={1200}
           />
           <div
@@ -56,7 +56,7 @@ export function FilmCard({ film }: FilmCardProps) {
 
           <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors duration-200 group-hover:text-[#B99A62]">
             <span>View film details</span>
-            <ArrowRight
+            <ArrowRightIcon
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"
             />

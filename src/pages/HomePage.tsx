@@ -1,14 +1,18 @@
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRightIcon } from '../components/Icons';
 import { ResilientImage } from '../components/ResilientImage';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { siteContent } from '../data/siteContent';
 import { filterFilmsByGenre } from '../utils/contentHelpers';
 
 export function HomePage() {
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
   usePageMeta({
     title: 'Aevyra Films — Every Frame Has a Feeling',
     description:
       'Aevyra Films is an independent film production and storytelling studio crafting original stories across romance, drama, mystery, thriller, and horror.',
+    image: siteContent.brand.heroImage.src,
   });
 
   const featuredFilm =
@@ -22,17 +26,25 @@ export function HomePage() {
       {/* 1. Cinematic Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#0B0B0D]">
         <div className="absolute inset-0">
-          <img
-            src={siteContent.brand.heroImage.src}
-            alt={siteContent.brand.heroImage.alt}
-            width={1920}
-            height={1080}
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover object-center opacity-85"
-          />
+          {!heroImgFailed ? (
+            <img
+              src={siteContent.brand.heroImage.src}
+              alt={siteContent.brand.heroImage.alt}
+              width={1376}
+              height={768}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroImgFailed(true)}
+              className="h-full w-full object-cover object-center opacity-85"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="h-full w-full bg-[radial-gradient(ellipse_at_75%_45%,rgba(185,154,98,0.14),rgba(21,21,25,0.85)_50%,#0B0B0D_100%)]"
+            />
+          )}
           {/* Measured contrast scrim for 4.5:1+ legibility across all screen sizes */}
           <div
             aria-hidden="true"
@@ -62,7 +74,7 @@ export function HomePage() {
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-3 text-sm font-medium text-[#0B0B0D] transition-colors duration-200 hover:bg-[#CEB37D]"
               >
                 <span>Explore Films</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               {featuredFilm && (
@@ -71,7 +83,7 @@ export function HomePage() {
                   className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap text-sm font-medium text-[#F2EEE6] underline-offset-8 transition-colors duration-200 hover:text-[#B99A62] hover:underline"
                 >
                   <span>Discover {featuredFilm.title}</span>
-                  <ArrowRight className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                  <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -103,7 +115,7 @@ export function HomePage() {
                 className="inline-flex items-center gap-1.5 text-sm text-[#A7A19A] transition-colors hover:text-[#B99A62]"
               >
                 <span>All Films</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
@@ -120,7 +132,7 @@ export function HomePage() {
                     fallbackTitle={featuredFilm.title}
                     fallbackSubtitle={featuredFilm.poster.caption}
                     aspectClassName="aspect-[3/4]"
-                    width={900}
+                    width={896}
                     height={1200}
                   />
                 </Link>
@@ -166,7 +178,7 @@ export function HomePage() {
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-[#B99A62]/70 bg-[#1D1D22] px-6 py-2.5 text-sm font-medium text-[#F2EEE6] transition-colors duration-200 hover:border-[#B99A62] hover:bg-[#B99A62] hover:text-[#0B0B0D]"
                   >
                     <span>View Film Details</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link
                     to="/watch"
@@ -226,7 +238,7 @@ export function HomePage() {
                         ? `${count} ${count === 1 ? 'film' : 'films'} announced`
                         : 'Coming soon'}
                     </span>
-                    <ArrowRight
+                    <ArrowRightIcon
                       className="h-3.5 w-3.5 text-[#A7A19A] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#B99A62]"
                       aria-hidden="true"
                     />
@@ -261,7 +273,7 @@ export function HomePage() {
               className="inline-flex items-center gap-1.5 text-sm text-[#A7A19A] transition-colors hover:text-[#B99A62]"
             >
               <span>Read all stories</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -274,8 +286,8 @@ export function HomePage() {
                     alt={leadStory.image.alt}
                     fallbackTitle={leadStory.title}
                     aspectClassName="aspect-[16/9]"
-                    width={1280}
-                    height={720}
+                    width={1376}
+                    height={768}
                   />
                 )}
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -292,7 +304,7 @@ export function HomePage() {
                       className="inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:text-[#B99A62]"
                     >
                       <span>Read story note</span>
-                      <ArrowRight className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                      <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -320,7 +332,7 @@ export function HomePage() {
                       className="inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:text-[#B99A62]"
                     >
                       <span>Continue reading</span>
-                      <ArrowRight className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                      <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
@@ -354,7 +366,7 @@ export function HomePage() {
               className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#B99A62] underline-offset-8 transition-colors hover:text-[#CEB37D] hover:underline"
             >
               <span>About Aevyra Films</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -387,7 +399,7 @@ export function HomePage() {
               className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-3 text-sm font-medium text-[#0B0B0D] transition-colors duration-200 hover:bg-[#CEB37D]"
             >
               <span>Contact Studio</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

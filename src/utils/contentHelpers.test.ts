@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { siteContent } from '../data/siteContent';
 import {
+  estimateReadingMinutes,
   filterFilmsByGenre,
   filterStoriesByCategory,
   getConfiguredSocialLinks,
@@ -86,9 +87,29 @@ test('parseVideoEmbedUrl accepts valid YouTube and Facebook URLs and rejects emp
     'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'
   );
 
+  const ytLive = parseVideoEmbedUrl('https://www.youtube.com/live/dQw4w9WgXcQ?si=abc');
+  assert.equal(ytLive?.provider, 'youtube');
+  assert.equal(
+    ytLive?.embedUrl,
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'
+  );
+
   const fb = parseVideoEmbedUrl('https://www.facebook.com/aevyrafilms/videos/1234567890');
   assert.equal(fb?.provider, 'facebook');
   assert.ok(fb?.embedUrl.startsWith('https://www.facebook.com/plugins/video.php?href='));
+
+  const fbWatch = parseVideoEmbedUrl('https://www.facebook.com/watch/?v=987654321');
+  assert.equal(fbWatch?.provider, 'facebook');
+
+  const fbReel = parseVideoEmbedUrl('https://www.facebook.com/reel/555444333');
+  assert.equal(fbReel?.provider, 'facebook');
+
+  const fbShort = parseVideoEmbedUrl('https://fb.watch/abc123XYZ/');
+  assert.equal(fbShort?.provider, 'facebook');
+
+  // Non-video Facebook profile URLs must be rejected so broken embeds are never rendered
+  assert.equal(parseVideoEmbedUrl('https://www.facebook.com/aevyrafilms'), null);
+  assert.equal(parseVideoEmbedUrl('https://www.facebook.com/'), null);
 });
 
 test('getWatchableFilms returns empty initially and includes configured films once a real URL is supplied', () => {
@@ -124,4 +145,9 @@ test('filterStoriesByCategory filters editorial entries properly', () => {
   assert.equal(filterStoriesByCategory(siteContent.stories, 'All').length, siteContent.stories.length);
   assert.equal(filterStoriesByCategory(siteContent.stories, 'Story Notes').length, 1);
   assert.equal(filterStoriesByCategory(siteContent.stories, 'Announcements').length, 1);
+});
+
+test('estimateReadingMinutes calculates accurate minimum 1-minute reading times', () => {
+  assert.equal(estimateReadingMinutes(['Short note.']), 1);
+  assert.equal(estimateReadingMinutes([Array(420).fill('word').join(' ')]), 2);
 });

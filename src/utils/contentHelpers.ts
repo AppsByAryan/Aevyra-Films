@@ -125,6 +125,8 @@ export function parseVideoEmbedUrl(rawUrl: string): ParsedVideoEmbed | null {
       videoId = parsed.pathname.slice('/embed/'.length).split('/')[0] ?? '';
     } else if (parsed.pathname.startsWith('/shorts/')) {
       videoId = parsed.pathname.slice('/shorts/'.length).split('/')[0] ?? '';
+    } else if (parsed.pathname.startsWith('/live/')) {
+      videoId = parsed.pathname.slice('/live/'.length).split('/')[0] ?? '';
     }
 
     if (/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) {
@@ -149,9 +151,28 @@ export function parseVideoEmbedUrl(rawUrl: string): ParsedVideoEmbed | null {
     return null;
   }
 
-  // Facebook video URLs: facebook.com/.../videos/..., fb.watch/...
-  if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'fb.watch') {
-    if (parsed.pathname.length > 1) {
+  // Facebook video URLs: fb.watch/<id>, facebook.com/.../videos/<id>, facebook.com/watch/?v=<id>, facebook.com/reel/<id>
+  if (host === 'fb.watch') {
+    const slug = parsed.pathname.replace(/^\/+|\/+$/g, '');
+    if (slug.length > 0) {
+      return {
+        provider: 'facebook',
+        embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
+          trimmed
+        )}&show_text=false`,
+        originalUrl: trimmed,
+      };
+    }
+    return null;
+  }
+
+  if (host === 'facebook.com' || host === 'm.facebook.com') {
+    const isVideoPath =
+      /\/videos\/[^/]+/.test(parsed.pathname) ||
+      /\/reel\/[^/]+/.test(parsed.pathname) ||
+      (parsed.pathname.startsWith('/watch') && Boolean(parsed.searchParams.get('v')));
+
+    if (isVideoPath) {
       return {
         provider: 'facebook',
         embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
@@ -216,4 +237,16 @@ export function filterStoriesByCategory(
 ): StoryEntry[] {
   if (category === 'All') return [...stories];
   return stories.filter((story) => story.category === category);
+}
+
+/**
+ * Estimates reading time in minutes from prose paragraphs (minimum 1 min).
+ */
+export function estimateReadingMinutes(paragraphs: readonly string[]): number {
+  const words = paragraphs
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
 }

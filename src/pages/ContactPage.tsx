@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowRightIcon, CheckIcon, CopyIcon, MailIcon } from '../components/Icons';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { siteContent } from '../data/siteContent';
 import { getConfiguredSocialLinks, isValidContactEmail } from '../utils/contentHelpers';
@@ -63,7 +63,7 @@ export function ContactPage() {
                     href={`mailto:${siteContent.contact.email}`}
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-2.5 text-sm font-medium text-[#0B0B0D] transition-colors hover:bg-[#CEB37D]"
                   >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <MailIcon className="h-4 w-4" aria-hidden="true" />
                     <span>Write to Aevyra Films</span>
                   </a>
                   <button
@@ -73,12 +73,12 @@ export function ContactPage() {
                   >
                     {copied ? (
                       <>
-                        <Check className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                        <CheckIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
                         <span>Email Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        <CopyIcon className="h-4 w-4" aria-hidden="true" />
                         <span>Copy Address</span>
                       </>
                     )}
@@ -102,7 +102,7 @@ export function ContactPage() {
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-2.5 text-sm font-medium text-[#0B0B0D] transition-colors hover:bg-[#CEB37D]"
                   >
                     <span>Explore Our Films</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link
                     to="/stories"

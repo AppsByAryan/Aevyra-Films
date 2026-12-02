@@ -8,8 +8,8 @@ export function BrandMark({ size = 'md' }: BrandMarkProps) {
   const iconClass = size === 'sm' ? 'h-5 w-6' : 'h-6 w-7';
   const textClass =
     size === 'sm'
-      ? 'font-serif text-base tracking-[0.22em]'
-      : 'font-serif text-lg sm:text-xl tracking-[0.24em]';
+      ? 'font-serif text-base tracking-[0.2em]'
+      : 'font-serif text-base tracking-[0.16em] lg:text-xl lg:tracking-[0.24em]';
 
   return (
     <span className="inline-flex items-center gap-3 whitespace-nowrap shrink-0">

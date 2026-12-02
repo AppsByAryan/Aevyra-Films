@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Film } from 'lucide-react';
+import { FilmIcon } from './Icons';
 
 interface ResilientImageProps {
   src: string;
@@ -49,7 +49,7 @@ export function ResilientImage({
           aria-label={alt}
           className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#1D1D22] to-[#0B0B0D] p-8 text-center"
         >
-          <Film className="mb-4 h-7 w-7 text-[#B99A62]/70" aria-hidden="true" />
+          <FilmIcon className="mb-4 h-7 w-7 text-[#B99A62]/70" aria-hidden="true" />
           <p className="font-serif text-2xl text-[#F2EEE6]">{fallbackTitle}</p>
           {fallbackSubtitle && (
             <p className="mt-2 text-xs text-[#A7A19A]">{fallbackSubtitle}</p>

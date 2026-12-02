@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRightIcon, ChevronDownIcon, ChevronUpIcon } from '../components/Icons';
 import { ResilientImage } from '../components/ResilientImage';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { siteContent, type StoryCategory } from '../data/siteContent';
-import { filterStoriesByCategory } from '../utils/contentHelpers';
+import { estimateReadingMinutes, filterStoriesByCategory } from '../utils/contentHelpers';
 
 const STORY_CATEGORIES: Array<StoryCategory | 'All'> = [
   'All',
@@ -29,13 +29,32 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
   );
 
   useEffect(() => {
-    if (initialEntrySlug) {
-      setSelectedCategory('All');
-      setExpandedSlug(initialEntrySlug);
-    }
+    if (!initialEntrySlug) return;
+    setSelectedCategory('All');
+    setExpandedSlug(initialEntrySlug);
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(`story-${initialEntrySlug}`);
+      if (target) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: reduceMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [initialEntrySlug]);
 
   const visibleStories = filterStoriesByCategory(siteContent.stories, selectedCategory);
+
+  const handleSelectCategory = (category: StoryCategory | 'All') => {
+    setSelectedCategory(category);
+    const nextStories = filterStoriesByCategory(siteContent.stories, category);
+    if (nextStories.length > 0 && !nextStories.some((s) => s.slug === expandedSlug)) {
+      setExpandedSlug(nextStories[0].slug);
+    }
+  };
 
   const toggleStory = (slug: string) => {
     setExpandedSlug((current) => (current === slug ? null : slug));
@@ -67,7 +86,7 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => handleSelectCategory(category)}
                   aria-pressed={active}
                   className={`min-h-[40px] whitespace-nowrap rounded-sm border px-4 py-2 text-sm transition-colors duration-200 ${
                     active
@@ -89,10 +108,12 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
             <div className="space-y-8">
               {visibleStories.map((story) => {
                 const isExpanded = expandedSlug === story.slug;
+                const readMinutes = estimateReadingMinutes(story.body);
                 return (
                   <article
                     key={story.slug}
-                    className="overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519]"
+                    id={`story-${story.slug}`}
+                    className="scroll-mt-24 overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519]"
                   >
                     {story.image && (
                       <div>
@@ -101,8 +122,8 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                           alt={story.image.alt}
                           fallbackTitle={story.title}
                           aspectClassName="aspect-[16/9]"
-                          width={1280}
-                          height={720}
+                          width={1376}
+                          height={768}
                         />
                         <p className="border-b border-white/[0.06] bg-[#1D1D22]/60 px-6 py-2.5 text-xs italic text-[#A7A19A] sm:px-8">
                           {story.image.caption}
@@ -111,7 +132,13 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                     )}
 
                     <div className="p-6 sm:p-9">
-                      <p className="text-xs text-[#B99A62]">{story.category}</p>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#B99A62]">
+                        <span>{story.category}</span>
+                        <span aria-hidden="true" className="text-[#A7A19A]/50">
+                          ·
+                        </span>
+                        <span className="text-[#A7A19A]">{readMinutes} min read</span>
+                      </div>
                       <h2 className="mt-2 font-serif text-3xl font-normal text-[#F2EEE6]">
                         {story.title}
                       </h2>
@@ -120,7 +147,7 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                       </p>
 
                       {isExpanded && (
-                        <div className="mt-6 space-y-4 border-t border-white/[0.08] pt-6 text-sm leading-relaxed text-[#F2EEE6]/88 sm:text-base sm:leading-relaxed">
+                        <div className="mt-6 max-w-2xl space-y-4 border-t border-white/[0.08] pt-6 text-sm leading-relaxed text-[#F2EEE6]/88 sm:text-base sm:leading-relaxed">
                           {story.body.map((paragraph, index) => (
                             <p key={index}>{paragraph}</p>
                           ))}
@@ -136,9 +163,9 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                         >
                           <span>{isExpanded ? 'Collapse note' : 'Read full note'}</span>
                           {isExpanded ? (
-                            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            <ChevronUpIcon className="h-4 w-4" aria-hidden="true" />
                           ) : (
-                            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                            <ChevronDownIcon className="h-4 w-4" aria-hidden="true" />
                           )}
                         </button>
 
@@ -148,7 +175,7 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
                             className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-[#A7A19A] transition-colors hover:text-[#F2EEE6]"
                           >
                             <span>View related film</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                           </Link>
                         )}
                       </div>
@@ -167,7 +194,7 @@ export function StoriesPage({ initialEntrySlug = null }: StoriesPageProps) {
               </p>
               <button
                 type="button"
-                onClick={() => setSelectedCategory('All')}
+                onClick={() => handleSelectCategory('All')}
                 className="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-sm border border-[#B99A62]/70 px-5 py-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:bg-[#B99A62] hover:text-[#0B0B0D]"
               >
                 Show All Stories

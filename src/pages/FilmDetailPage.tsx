@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon } from '../components/Icons';
 import { ResilientImage } from '../components/ResilientImage';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { VideoScreeningArea } from '../components/VideoScreeningArea';
@@ -18,6 +18,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
     description: film
       ? `${film.title} (${film.genre}). ${film.shortSynopsis}`
       : 'The requested film could not be found on Aevyra Films.',
+    image: film?.poster.src,
   });
 
   if (!film) {
@@ -37,7 +38,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
             to="/films"
             className="inline-flex items-center gap-2 text-sm text-[#A7A19A] transition-colors hover:text-[#B99A62]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
             <span>Back to Films</span>
           </Link>
         </div>
@@ -57,7 +58,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
                   fallbackSubtitle={film.poster.caption}
                   aspectClassName="aspect-[3/4]"
                   priority
-                  width={900}
+                  width={896}
                   height={1200}
                 />
               </div>
@@ -163,7 +164,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
                       className="inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:text-[#B99A62]"
                     >
                       <span>Read in Stories</span>
-                      <ArrowRight className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                      <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>
