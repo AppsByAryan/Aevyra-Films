@@ -8,6 +8,7 @@ export type AppRoute =
   | { name: 'stories'; entrySlug: string | null }
   | { name: 'about' }
   | { name: 'contact' }
+  | { name: 'ai' }
   | { name: 'not-found'; path: string };
 
 export interface ParsedVideoEmbed {
@@ -67,6 +68,7 @@ export function matchRoute(pathname: string, search = ''): AppRoute {
   }
   if (path === '/about') return { name: 'about' };
   if (path === '/contact') return { name: 'contact' };
+  if (path === '/ai') return { name: 'ai' };
 
   return { name: 'not-found', path };
 }
@@ -249,4 +251,40 @@ export function estimateReadingMinutes(paragraphs: readonly string[]): number {
     .split(/\s+/)
     .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
+}
+
+/**
+ * Builds an official wa.me URL with a URL-encoded pre-filled message.
+ * Returns null if digits are empty or invalid.
+ */
+export function buildWhatsAppUrl(digits: string, message?: string): string | null {
+  const cleanDigits = digits.replace(/\D/g, '');
+  if (cleanDigits.length < 7 || cleanDigits.length > 15) {
+    return null;
+  }
+  const base = `https://wa.me/${cleanDigits}`;
+  const trimmedMsg = (message ?? '').trim();
+  if (!trimmedMsg) return base;
+  return `${base}?text=${encodeURIComponent(trimmedMsg)}`;
+}
+
+/**
+ * Builds a mailto: URL with encoded subject and body if the email address is valid.
+ */
+export function buildMailtoUrl(
+  email: string,
+  subject?: string,
+  body?: string
+): string | null {
+  const trimmed = email.trim();
+  if (!isValidContactEmail(trimmed)) return null;
+
+  const params: string[] = [];
+  if (subject && subject.trim()) {
+    params.push(`subject=${encodeURIComponent(subject.trim())}`);
+  }
+  if (body && body.trim()) {
+    params.push(`body=${encodeURIComponent(body.trim())}`);
+  }
+  return params.length > 0 ? `mailto:${trimmed}?${params.join('&')}` : `mailto:${trimmed}`;
 }

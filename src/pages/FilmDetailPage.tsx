@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, ArrowRightIcon } from '../components/Icons';
+import { Reveal } from '../components/MotionPrimitives';
 import { ResilientImage } from '../components/ResilientImage';
 import { Link, usePageMeta } from '../components/RouterContext';
 import { VideoScreeningArea } from '../components/VideoScreeningArea';
@@ -30,7 +31,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
   );
 
   return (
-    <div className="cinema-fade-in">
+    <div>
       {/* Top Breadcrumb Bar */}
       <div className="border-b border-white/[0.08] bg-[#0B0B0D]">
         <div className="mx-auto max-w-6xl px-5 py-5 sm:px-8">
@@ -49,8 +50,8 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Replaceable Poster Column */}
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519]">
+            <Reveal className="lg:col-span-5">
+              <div className="group overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519]">
                 <ResilientImage
                   src={film.poster.src}
                   alt={film.poster.alt}
@@ -65,10 +66,10 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
               <p className="mt-3 text-xs italic text-[#A7A19A]">
                 {film.poster.caption}
               </p>
-            </div>
+            </Reveal>
 
             {/* Film Information Column */}
-            <div className="lg:col-span-7">
+            <Reveal delay={0.08} className="lg:col-span-7">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#B99A62]">
                 <span>{film.genre}</span>
                 <span aria-hidden="true" className="text-[#A7A19A]/50">
@@ -105,7 +106,7 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
                   <dd className="mt-1.5 text-sm text-[#F2EEE6]">{film.status}</dd>
                 </div>
               </dl>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -116,19 +117,21 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
         className="border-b border-white/[0.08] bg-[#0B0B0D] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <div className="mb-8">
-            <p className="text-xs font-medium tracking-[0.2em] text-[#B99A62]">
-              Screening
-            </p>
-            <h2
-              id="film-screening-heading"
-              className="mt-2 font-serif text-3xl font-normal text-[#F2EEE6]"
-            >
-              Watch {film.title}
-            </h2>
-          </div>
+          <Reveal>
+            <div className="mb-8">
+              <p className="text-xs font-medium tracking-[0.2em] text-[#B99A62]">
+                Screening
+              </p>
+              <h2
+                id="film-screening-heading"
+                className="mt-2 font-serif text-3xl font-normal text-[#F2EEE6]"
+              >
+                Watch {film.title}
+              </h2>
+            </div>
 
-          <VideoScreeningArea film={film} />
+            <VideoScreeningArea film={film} />
+          </Reveal>
         </div>
       </section>
 
@@ -136,38 +139,39 @@ export function FilmDetailPage({ slug }: FilmDetailPageProps) {
       {relatedStories.length > 0 && (
         <section className="bg-[#151519] py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <p className="text-xs font-medium tracking-[0.2em] text-[#B99A62]">
-              Behind the Stories
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-normal text-[#F2EEE6]">
-              Related Notes
-            </h2>
+            <Reveal>
+              <p className="text-xs font-medium tracking-[0.2em] text-[#B99A62]">
+                Behind the Stories
+              </p>
+              <h2 className="mt-2 font-serif text-3xl font-normal text-[#F2EEE6]">
+                Related Notes
+              </h2>
+            </Reveal>
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {relatedStories.map((story) => (
-                <article
-                  key={story.slug}
-                  className="flex flex-col justify-between rounded-sm border border-white/[0.08] bg-[#0B0B0D] p-6 sm:p-7"
-                >
-                  <div>
-                    <p className="text-xs text-[#B99A62]">{story.category}</p>
-                    <h3 className="mt-2 font-serif text-2xl font-normal text-[#F2EEE6]">
-                      {story.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#A7A19A]">
-                      {story.excerpt}
-                    </p>
-                  </div>
-                  <div className="mt-6">
-                    <Link
-                      to={`/stories?entry=${story.slug}`}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:text-[#B99A62]"
-                    >
-                      <span>Read in Stories</span>
-                      <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
+                <Reveal key={story.slug}>
+                  <article className="flex h-full flex-col justify-between rounded-sm border border-white/[0.08] bg-[#0B0B0D] p-6 transition-colors duration-200 hover:border-[#B99A62]/45 sm:p-7">
+                    <div>
+                      <p className="text-xs text-[#B99A62]">{story.category}</p>
+                      <h3 className="mt-2 font-serif text-2xl font-normal text-[#F2EEE6]">
+                        {story.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#A7A19A]">
+                        {story.excerpt}
+                      </p>
+                    </div>
+                    <div className="mt-6">
+                      <Link
+                        to={`/stories?entry=${story.slug}`}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-[#F2EEE6] transition-colors hover:text-[#B99A62]"
+                      >
+                        <span>Read in Stories</span>
+                        <ArrowRightIcon className="h-4 w-4 text-[#B99A62]" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                </Reveal>
               ))}
             </div>
           </div>

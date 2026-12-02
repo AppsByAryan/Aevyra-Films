@@ -113,3 +113,51 @@ export function CheckIcon(props: IconProps) {
     </BaseIcon>
   );
 }
+
+export function MessageCircleIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </BaseIcon>
+  );
+}
+
+export function SendIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+      <path d="m21.854 2.147-10.94 10.939" />
+    </BaseIcon>
+  );
+}
+
+export function RotateCcwIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </BaseIcon>
+  );
+}
+
+export function MaximizeIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M15 3h6v6" />
+      <path d="m21 3-7 7" />
+      <path d="M9 21H3v-6" />
+      <path d="m3 21 7-7" />
+    </BaseIcon>
+  );
+}
+
+export function ConciergeIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect x="3" y="5" width="18" height="12" rx="2" />
+      <path d="M9 14L12 8.5L15 14" />
+      <path d="M10.2 12.2H13.8" />
+      <path d="M8 20h8" />
+    </BaseIcon>
+  );
+}

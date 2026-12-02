@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRightIcon } from './Icons';
+import { CINEMA_EASE } from './MotionPrimitives';
 import type { FilmRecord } from '../data/siteContent';
 import { ResilientImage } from './ResilientImage';
 import { Link } from './RouterContext';
@@ -8,13 +10,20 @@ interface FilmCardProps {
 }
 
 export function FilmCard({ film }: FilmCardProps) {
+  const prefersReduced = useReducedMotion();
+
   return (
-    <article className="group flex flex-col overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519] transition-colors duration-200 hover:border-[#B99A62]/45">
+    <motion.article
+      whileHover={prefersReduced ? undefined : { y: -3 }}
+      whileTap={prefersReduced ? undefined : { scale: 0.992 }}
+      transition={{ duration: 0.25, ease: CINEMA_EASE }}
+      className="group flex w-full flex-col overflow-hidden rounded-sm border border-white/[0.08] bg-[#151519] transition-[border-color,box-shadow] duration-300 hover:border-[#B99A62]/50 hover:shadow-[0_18px_40px_-24px_rgba(185,154,98,0.32)]"
+    >
       <Link
         to={`/films/${film.slug}`}
         className="flex flex-1 flex-col focus-visible:outline-offset-[-2px]"
       >
-        <div className="relative">
+        <div className="relative overflow-hidden">
           <ResilientImage
             src={film.poster.src}
             alt={film.poster.alt}
@@ -63,6 +72,6 @@ export function FilmCard({ film }: FilmCardProps) {
           </div>
         </div>
       </Link>
-    </article>
+    </motion.article>
   );
 }

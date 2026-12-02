@@ -59,9 +59,34 @@
   }
 }
 
+.cinema-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cinemaMarquee 38s linear infinite;
+  will-change: transform;
+}
+
+.cinema-marquee:hover .cinema-marquee-track,
+.cinema-marquee:focus-within .cinema-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes cinemaMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .cinema-marquee-track {
+    animation: none;
   }
 
   *,

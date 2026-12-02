@@ -116,14 +116,28 @@ export interface SiteContent {
   contact: {
     headline: string;
     intro: string;
-    /** Add your official studio email address here to enable a live mailto: link */
+    /** Official studio email address */
     email: string;
+    emailSubject: string;
+    emailBody: string;
+    /** Official studio WhatsApp details */
+    whatsappDisplay: string;
+    whatsappDigits: string;
+    whatsappMessage: string;
     pendingNotice: string;
     enquiryTopics: Array<{
       title: string;
       description: string;
     }>;
   };
+  aiConcierge: {
+    name: string;
+    subtitle: string;
+    welcomeMessage: string;
+    starterQuestions: string[];
+    sessionMessageLimit: number;
+  };
+  marqueeItems: string[];
   socialLinks: SocialLink[];
   footer: {
     copyrightHolder: string;
@@ -140,7 +154,7 @@ export const siteContent: SiteContent = {
     heroLead:
       'Original independent cinema shaped by stillness, atmosphere, and the emotions that stay with us.',
     heroImage: {
-      src: '/src/assets/images/aevyra_hero_cinema_1796225192543.jpg',
+      src: '/assets/images/aevyra_hero_cinema_1796225192543.jpg',
       alt: 'Raindrops glistening on a dark window at dusk with warm golden streetlamp bokeh beyond',
     },
   },
@@ -199,7 +213,7 @@ export const siteContent: SiteContent = {
         "Arjun, a quiet young man, writes letters every night to Meera, his late wife, but never sends them. On a rainy evening, a paper boat made from one of his unsent letters reaches him. The words 'I never told you I loved you enough' break through his grief. He folds the letter into a boat, releases it into a puddle, and sees Meera's smiling reflection one last time.",
       status: 'Coming Soon',
       poster: {
-        src: '/src/assets/images/unsent_letters_concept_1796225195453.jpg',
+        src: '/assets/images/unsent_letters_concept_1796225195453.jpg',
         alt: 'Concept placeholder visual of a folded paper boat floating on a rain-rippled puddle lit by a warm golden lantern',
         isPlaceholder: true,
         caption: 'Concept visual — official poster artwork coming soon',
@@ -218,7 +232,7 @@ export const siteContent: SiteContent = {
         'A quiet reflection on grief, rain, and the words we keep folded away after someone we love is gone.',
       relatedFilmSlug: 'the-unsent-letters',
       image: {
-        src: '/src/assets/images/stories_journal_still_1796225196629.jpg',
+        src: '/assets/images/stories_journal_still_1796225196629.jpg',
         alt: 'Mood study showing a wooden desk by a rain-streaked window with an unsealed envelope and brass lamp',
         caption: 'Mood study — visual inspiration for the journal',
       },
@@ -283,9 +297,16 @@ export const siteContent: SiteContent = {
     headline: 'Collaborations & Enquiries',
     intro:
       'Aevyra Films welcomes thoughtful conversations with storytellers, collaborators, and audiences who care deeply about independent cinema.',
-    email: '',
+    email: 'getveltrixai@gmail.com',
+    emailSubject: 'Enquiry for Aevyra Films',
+    emailBody:
+      'Hello Aevyra Films,\n\nI visited your website and would like to get in touch regarding a film enquiry or potential collaboration.\n\nBest regards,',
+    whatsappDisplay: '+91 9817112409',
+    whatsappDigits: '919817112409',
+    whatsappMessage:
+      'Hello Aevyra Films, I visited your website and would like to connect regarding an enquiry or collaboration.',
     pendingNotice:
-      'Our official studio email address is being finalised and will be published here shortly. Until then, thank you for visiting Aevyra Films and following our upcoming releases.',
+      'Direct studio contact channels are available below for enquiries and creative collaborations.',
     enquiryTopics: [
       {
         title: 'Creative Collaborations',
@@ -304,6 +325,32 @@ export const siteContent: SiteContent = {
       },
     ],
   },
+
+  aiConcierge: {
+    name: 'Aevyra AI',
+    subtitle: 'Your guide to the world of Aevyra Films.',
+    welcomeMessage:
+      "Welcome to Aevyra Films. I'm Aevyra AI, your Studio Concierge. Whether you'd like to discover our films, learn about our creative vision or explore a collaboration, I'm here to help.",
+    starterQuestions: [
+      'Discover our films.',
+      'Tell me about Aevyra Films.',
+      'What genres do you explore?',
+      'I want to collaborate with the studio.',
+      'How can I contact Aevyra Films?',
+    ],
+    sessionMessageLimit: 25,
+  },
+
+  marqueeItems: [
+    'AEVYRA FILMS',
+    'Every Frame Has a Feeling',
+    'Romance',
+    'Emotional Drama',
+    'Mystery',
+    'Thriller',
+    'Horror',
+    'The Unsent Letters',
+  ],
 
   // Add real full https:// URLs when official studio profiles are live.
   // Any item with an empty url is automatically hidden across the site.

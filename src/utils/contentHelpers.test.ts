@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { siteContent } from '../data/siteContent';
 import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
   estimateReadingMinutes,
   filterFilmsByGenre,
   filterStoriesByCategory,
@@ -38,6 +40,7 @@ test('matchRoute resolves all required routes and custom 404', () => {
   });
   assert.deepEqual(matchRoute('/about'), { name: 'about' });
   assert.deepEqual(matchRoute('/contact'), { name: 'contact' });
+  assert.deepEqual(matchRoute('/ai'), { name: 'ai' });
   assert.deepEqual(matchRoute('/does-not-exist'), {
     name: 'not-found',
     path: '/does-not-exist',
@@ -127,9 +130,27 @@ test('getWatchableFilms returns empty initially and includes configured films on
   assert.equal(watchable[0].embed.provider, 'youtube');
 });
 
-test('social links and contact email remain hidden until real values are configured', () => {
+test('social links stay hidden until configured while official contact email and WhatsApp are active', () => {
   assert.equal(getConfiguredSocialLinks(siteContent.socialLinks).length, 0);
-  assert.equal(isValidContactEmail(siteContent.contact.email), false);
+  assert.equal(siteContent.contact.email, 'getveltrixai@gmail.com');
+  assert.equal(isValidContactEmail(siteContent.contact.email), true);
+
+  const waUrl = buildWhatsAppUrl(
+    siteContent.contact.whatsappDigits,
+    siteContent.contact.whatsappMessage
+  );
+  assert.ok(waUrl?.startsWith('https://wa.me/919817112409?text='));
+
+  const mailUrl = buildMailtoUrl(
+    siteContent.contact.email,
+    siteContent.contact.emailSubject,
+    siteContent.contact.emailBody
+  );
+  assert.ok(
+    mailUrl?.startsWith(
+      'mailto:getveltrixai@gmail.com?subject=Enquiry%20for%20Aevyra%20Films&body='
+    )
+  );
 
   const configured = getConfiguredSocialLinks([
     { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com/@aevyrafilms' },
@@ -138,7 +159,7 @@ test('social links and contact email remain hidden until real values are configu
   ]);
   assert.equal(configured.length, 1);
   assert.equal(configured[0].platform, 'youtube');
-  assert.equal(isValidContactEmail('studio@aevyrafilms.com'), true);
+  assert.equal(isValidContactEmail(''), false);
 });
 
 test('filterStoriesByCategory filters editorial entries properly', () => {
