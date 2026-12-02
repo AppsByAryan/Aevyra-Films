@@ -1,0 +1,6 @@
+{
+  "name": "Aevyra Films",
+  "description": "Independent film production and storytelling brand. Every Frame Has a Feeling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

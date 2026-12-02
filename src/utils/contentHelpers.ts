@@ -1,0 +1,219 @@
+import type { FilmRecord, GenreSlug, SocialLink, StoryCategory, StoryEntry } from '../data/siteContent';
+
+export type AppRoute =
+  | { name: 'home' }
+  | { name: 'films'; genre: GenreSlug | 'all' }
+  | { name: 'film-detail'; slug: string }
+  | { name: 'watch' }
+  | { name: 'stories'; entrySlug: string | null }
+  | { name: 'about' }
+  | { name: 'contact' }
+  | { name: 'not-found'; path: string };
+
+export interface ParsedVideoEmbed {
+  provider: 'youtube' | 'facebook';
+  embedUrl: string;
+  originalUrl: string;
+}
+
+const VALID_GENRE_SLUGS: ReadonlySet<GenreSlug> = new Set([
+  'romance',
+  'emotional-drama',
+  'mystery',
+  'thriller',
+  'horror',
+]);
+
+/**
+ * Normalizes a pathname by trimming trailing slashes (except root "/").
+ */
+export function normalizePathname(pathname: string): string {
+  if (!pathname) return '/';
+  const cleaned = pathname.split('?')[0].split('#')[0];
+  if (cleaned === '/') return '/';
+  return cleaned.replace(/\/+$/, '') || '/';
+}
+
+/**
+ * Matches a pathname + optional search string to an application route.
+ */
+export function matchRoute(pathname: string, search = ''): AppRoute {
+  const path = normalizePathname(pathname);
+
+  if (path === '/') {
+    return { name: 'home' };
+  }
+
+  if (path === '/films') {
+    const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
+    const rawGenre = (params.get('genre') ?? '').trim().toLowerCase() as GenreSlug;
+    const genre = VALID_GENRE_SLUGS.has(rawGenre) ? rawGenre : 'all';
+    return { name: 'films', genre };
+  }
+
+  if (path.startsWith('/films/')) {
+    const remainder = path.slice('/films/'.length);
+    if (remainder && !remainder.includes('/')) {
+      return { name: 'film-detail', slug: decodeURIComponent(remainder) };
+    }
+    return { name: 'not-found', path };
+  }
+
+  if (path === '/watch') return { name: 'watch' };
+  if (path === '/stories') {
+    const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
+    const entrySlug = (params.get('entry') ?? '').trim() || null;
+    return { name: 'stories', entrySlug };
+  }
+  if (path === '/about') return { name: 'about' };
+  if (path === '/contact') return { name: 'contact' };
+
+  return { name: 'not-found', path };
+}
+
+/**
+ * Filters films by a selected genre slug ("all" returns all films).
+ */
+export function filterFilmsByGenre(
+  films: readonly FilmRecord[],
+  genre: GenreSlug | 'all'
+): FilmRecord[] {
+  if (genre === 'all') {
+    return [...films];
+  }
+  return films.filter((film) => film.genreSlugs.includes(genre));
+}
+
+/**
+ * Finds a single film by its URL slug.
+ */
+export function getFilmBySlug(
+  films: readonly FilmRecord[],
+  slug: string
+): FilmRecord | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return films.find((film) => film.slug.toLowerCase() === normalized);
+}
+
+/**
+ * Parses a YouTube or Facebook video URL into a safe iframe embed URL.
+ * Returns null for empty, unsupported, or unsafe URLs so fake players are never rendered.
+ */
+export function parseVideoEmbedUrl(rawUrl: string): ParsedVideoEmbed | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return null;
+  }
+
+  const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+
+  // YouTube formats: youtube.com/watch?v=ID, youtu.be/ID, youtube.com/embed/ID, youtube.com/shorts/ID
+  if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+    let videoId = '';
+    if (parsed.pathname === '/watch') {
+      videoId = parsed.searchParams.get('v') ?? '';
+    } else if (parsed.pathname.startsWith('/embed/')) {
+      videoId = parsed.pathname.slice('/embed/'.length).split('/')[0] ?? '';
+    } else if (parsed.pathname.startsWith('/shorts/')) {
+      videoId = parsed.pathname.slice('/shorts/'.length).split('/')[0] ?? '';
+    }
+
+    if (/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) {
+      return {
+        provider: 'youtube',
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+        originalUrl: trimmed,
+      };
+    }
+    return null;
+  }
+
+  if (host === 'youtu.be') {
+    const videoId = parsed.pathname.replace(/^\/+/, '').split('/')[0] ?? '';
+    if (/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) {
+      return {
+        provider: 'youtube',
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+        originalUrl: trimmed,
+      };
+    }
+    return null;
+  }
+
+  // Facebook video URLs: facebook.com/.../videos/..., fb.watch/...
+  if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'fb.watch') {
+    if (parsed.pathname.length > 1) {
+      return {
+        provider: 'facebook',
+        embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
+          trimmed
+        )}&show_text=false`,
+        originalUrl: trimmed,
+      };
+    }
+    return null;
+  }
+
+  return null;
+}
+
+/**
+ * Returns only films that have a valid, configured YouTube or Facebook video URL.
+ */
+export function getWatchableFilms(
+  films: readonly FilmRecord[]
+): Array<{ film: FilmRecord; embed: ParsedVideoEmbed }> {
+  const results: Array<{ film: FilmRecord; embed: ParsedVideoEmbed }> = [];
+  for (const film of films) {
+    const embed = parseVideoEmbedUrl(film.videoUrl);
+    if (embed) {
+      results.push({ film, embed });
+    }
+  }
+  return results;
+}
+
+/**
+ * Filters social links so only configured https:// URLs are rendered.
+ */
+export function getConfiguredSocialLinks(links: readonly SocialLink[]): SocialLink[] {
+  return links.filter((item) => {
+    const trimmed = item.url.trim();
+    if (!trimmed) return false;
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Validates whether a configured contact email is safe to render as a mailto: link.
+ */
+export function isValidContactEmail(email: string): boolean {
+  const trimmed = email.trim();
+  if (!trimmed) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+}
+
+/**
+ * Filters Behind the Stories entries by category.
+ */
+export function filterStoriesByCategory(
+  stories: readonly StoryEntry[],
+  category: StoryCategory | 'All'
+): StoryEntry[] {
+  if (category === 'All') return [...stories];
+  return stories.filter((story) => story.category === category);
+}
