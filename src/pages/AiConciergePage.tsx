@@ -186,7 +186,7 @@ export function AiConciergePage() {
                         className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[#B99A62] px-5 py-2 text-sm font-medium text-[#0B0B0D] transition-colors hover:bg-[#CEB37D]"
                       >
                         <MessageCircleIcon className="h-4 w-4" aria-hidden="true" />
-                        <span>WhatsApp {siteContent.contact.whatsappDisplay}</span>
+                        <span>Message us on WhatsApp</span>
                       </a>
                     )}
                     {mailtoUrl && (
@@ -195,7 +195,7 @@ export function AiConciergePage() {
                         className="inline-flex min-h-[42px] items-center gap-2 rounded-sm border border-white/15 px-5 py-2 text-sm text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
                       >
                         <MailIcon className="h-4 w-4" aria-hidden="true" />
-                        <span>{siteContent.contact.email}</span>
+                        <span>Email us</span>
                       </a>
                     )}
                   </div>
@@ -300,7 +300,7 @@ export function AiConciergePage() {
                     className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-sm border border-[#B99A62]/60 bg-[#0B0B0D] px-4 py-2 text-xs font-medium text-[#F2EEE6] transition-colors hover:bg-[#B99A62] hover:text-[#0B0B0D]"
                   >
                     <MessageCircleIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>WhatsApp</span>
+                    <span>Message us on WhatsApp</span>
                   </a>
                 )}
                 {mailtoUrl && (
@@ -309,7 +309,7 @@ export function AiConciergePage() {
                     className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap rounded-sm border border-white/15 bg-[#0B0B0D] px-4 py-2 text-xs font-medium text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
                   >
                     <MailIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Email Studio</span>
+                    <span>Email us</span>
                   </a>
                 )}
               </div>

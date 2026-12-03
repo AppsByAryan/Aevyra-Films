@@ -554,14 +554,14 @@ export function HomePage() {
                   className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-5 py-3 text-sm font-medium text-[#0B0B0D] transition-all duration-200 hover:bg-[#CEB37D] active:scale-[0.98]"
                 >
                   <MessageCircleIcon className="h-4 w-4" aria-hidden="true" />
-                  <span>WhatsApp Studio</span>
+                  <span>Message us on WhatsApp</span>
                 </a>
                 <a
                   href={mailtoUrl}
                   className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-white/15 bg-[#1D1D22] px-5 py-3 text-sm font-medium text-[#F2EEE6] transition-all duration-200 hover:border-[#B99A62]/60 hover:text-[#B99A62] active:scale-[0.98]"
                 >
                   <MailIcon className="h-4 w-4" aria-hidden="true" />
-                  <span>Email Studio</span>
+                  <span>Email us</span>
                 </a>
                 <Link
                   to="/contact"

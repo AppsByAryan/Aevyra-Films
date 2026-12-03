@@ -224,22 +224,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     {siteContent.headerCta.label}
                   </Link>
 
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <div className="flex flex-col gap-2 pt-1">
                     <a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm border border-white/10 bg-[#0B0B0D] px-3 text-xs font-medium text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
+                      className="flex min-h-[42px] items-center justify-center gap-2 rounded-sm border border-white/10 bg-[#0B0B0D] px-3 text-xs font-medium text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
                     >
                       <MessageCircleIcon className="h-3.5 w-3.5 text-[#B99A62]" aria-hidden="true" />
-                      <span>WhatsApp</span>
+                      <span>Message us on WhatsApp</span>
                     </a>
                     <a
                       href={mailtoUrl}
-                      className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm border border-white/10 bg-[#0B0B0D] px-3 text-xs font-medium text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
+                      className="flex min-h-[42px] items-center justify-center gap-2 rounded-sm border border-white/10 bg-[#0B0B0D] px-3 text-xs font-medium text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60 hover:text-[#B99A62]"
                     >
                       <MailIcon className="h-3.5 w-3.5 text-[#B99A62]" aria-hidden="true" />
-                      <span>Email Studio</span>
+                      <span>Email us</span>
                     </a>
                   </div>
                 </div>
@@ -335,16 +335,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     className="inline-flex items-center gap-2 text-[#F2EEE6]/85 transition-colors hover:text-[#B99A62]"
                   >
                     <MessageCircleIcon className="h-4 w-4 shrink-0 text-[#B99A62]" aria-hidden="true" />
-                    <span>{siteContent.contact.whatsappDisplay}</span>
+                    <span>Message us on WhatsApp</span>
                   </a>
                 </li>
                 <li>
                   <a
                     href={mailtoUrl}
-                    className="inline-flex items-center gap-2 break-all text-[#F2EEE6]/85 transition-colors hover:text-[#B99A62]"
+                    className="inline-flex items-center gap-2 text-[#F2EEE6]/85 transition-colors hover:text-[#B99A62]"
                   >
                     <MailIcon className="h-4 w-4 shrink-0 text-[#B99A62]" aria-hidden="true" />
-                    <span>{siteContent.contact.email}</span>
+                    <span>Email us</span>
                   </a>
                 </li>
               </ul>

@@ -82,16 +82,9 @@ export function ContactPage() {
                   <p className="text-xs font-medium tracking-[0.18em] text-[#B99A62]">
                     WhatsApp
                   </p>
-                  <p className="mt-3 font-serif text-2xl text-[#F2EEE6] sm:text-3xl">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline-offset-8 transition-colors hover:text-[#B99A62] hover:underline"
-                    >
-                      {siteContent.contact.whatsappDisplay}
-                    </a>
-                  </p>
+                  <h2 className="mt-3 font-serif text-2xl font-normal text-[#F2EEE6] sm:text-3xl">
+                    Direct Studio Chat
+                  </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#A7A19A]">
                     Reach the studio directly on WhatsApp for collaborations, film enquiries, or
                     quick introductions.
@@ -106,7 +99,7 @@ export function ContactPage() {
                     className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#B99A62] px-6 py-2.5 text-sm font-medium text-[#0B0B0D] transition-all duration-200 hover:bg-[#CEB37D] active:scale-[0.98]"
                   >
                     <MessageCircleIcon className="h-4 w-4" aria-hidden="true" />
-                    <span>Message on WhatsApp</span>
+                    <span>Message us on WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -141,7 +134,7 @@ export function ContactPage() {
                         className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-[#B99A62]/70 bg-[#1D1D22] px-5 py-2.5 text-sm font-medium text-[#F2EEE6] transition-all duration-200 hover:border-[#B99A62] hover:bg-[#B99A62] hover:text-[#0B0B0D] active:scale-[0.98]"
                       >
                         <MailIcon className="h-4 w-4" aria-hidden="true" />
-                        <span>Write via Email</span>
+                        <span>Email us</span>
                       </a>
                       <button
                         type="button"

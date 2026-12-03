@@ -135,6 +135,7 @@ test('social links stay hidden until configured while official contact email and
   assert.equal(siteContent.contact.email, 'getveltrixai@gmail.com');
   assert.equal(isValidContactEmail(siteContent.contact.email), true);
 
+  assert.equal('whatsappDisplay' in siteContent.contact, false);
   const waUrl = buildWhatsAppUrl(
     siteContent.contact.whatsappDigits,
     siteContent.contact.whatsappMessage

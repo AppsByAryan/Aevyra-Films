@@ -67,8 +67,10 @@ test('buildAevyraSystemInstruction grounds Aevyra AI in verified studio facts an
   const prompt = buildAevyraSystemInstruction();
   assert.ok(prompt.includes('Aevyra AI'));
   assert.ok(prompt.includes('The Unsent Letters'));
-  assert.ok(prompt.includes('+91 9817112409'));
+  assert.ok(prompt.includes('Message us on WhatsApp'));
   assert.ok(prompt.includes('getveltrixai@gmail.com'));
+  assert.equal(prompt.includes('9817112409'), false);
+  assert.equal(prompt.includes('+91'), false);
   assert.ok(prompt.includes('NEVER invent films'));
 });
 

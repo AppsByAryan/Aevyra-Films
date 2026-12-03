@@ -120,8 +120,7 @@ export interface SiteContent {
     email: string;
     emailSubject: string;
     emailBody: string;
-    /** Official studio WhatsApp details */
-    whatsappDisplay: string;
+    /** Official studio WhatsApp configuration (kept internal for wa.me link only; never displayed visibly) */
     whatsappDigits: string;
     whatsappMessage: string;
     pendingNotice: string;
@@ -301,7 +300,6 @@ export const siteContent: SiteContent = {
     emailSubject: 'Enquiry for Aevyra Films',
     emailBody:
       'Hello Aevyra Films,\n\nI visited your website and would like to get in touch regarding a film enquiry or potential collaboration.\n\nBest regards,',
-    whatsappDisplay: '+91 9817112409',
     whatsappDigits: '919817112409',
     whatsappMessage:
       'Hello Aevyra Films, I visited your website and would like to connect regarding an enquiry or collaboration.',

@@ -245,7 +245,7 @@ export function AevyraAiWidget() {
                         rel="noopener noreferrer"
                         className="rounded-sm bg-[#B99A62] px-2.5 py-1.5 font-medium text-[#0B0B0D] transition-colors hover:bg-[#CEB37D]"
                       >
-                        WhatsApp Studio
+                        Message us on WhatsApp
                       </a>
                     )}
                     {mailtoUrl && (
@@ -253,7 +253,7 @@ export function AevyraAiWidget() {
                         href={mailtoUrl}
                         className="rounded-sm border border-white/15 px-2.5 py-1.5 text-[#F2EEE6] transition-colors hover:border-[#B99A62]/60"
                       >
-                        Email Studio
+                        Email us
                       </a>
                     )}
                   </div>
